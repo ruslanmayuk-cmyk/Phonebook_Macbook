@@ -1,0 +1,56 @@
+package de.phonebook.tests;
+
+import de.phonebook.data.UserData;
+import de.phonebook.core.TestBase;
+import de.phonebook.model.User;
+import org.testng.Assert;
+import org.testng.annotations.*;
+
+public class LoginTests extends TestBase {
+
+
+    @BeforeMethod
+    public void ensurePrecondition() {
+        System.out.println("********* Before method");
+        if (!app.getUser().isLoginLinkPresent()) {
+            app.getUser().clickOnSignOutButton();
+        }
+    }
+
+
+    @Test
+    public void loginRegisteredUserPositiveTest() {
+
+        System.out.println("********Test");
+        app.getUser().clickOnLoginLink();
+        app.getUser().fillLoginRegisterForm(new User()
+                .setEmail(UserData.EMAIL)
+                .setPassword(UserData.PASSWORD));
+        app.getUser().clickOnLoginButton();
+        Assert.assertTrue(app.getUser().isSignOutButtonPresent());
+    }
+
+    @Parameters({"email","password"})
+    @Test
+    public void loginRegisteredUserParametrizedTest(String email, String password) {
+
+        System.out.println("********Test");
+        app.getUser().clickOnLoginLink();
+        app.getUser().fillLoginRegisterForm(new User()
+                .setEmail(email)
+                .setPassword(password));
+        app.getUser().clickOnLoginButton();
+        Assert.assertTrue(app.getUser().isSignOutButtonPresent());
+    }
+
+    @Test
+    public void loginRegisteredUserWithoutEmailNegativeTest() {
+
+        app.getUser().clickOnLoginLink();
+        app.getUser().fillLoginRegisterForm(new User().setPassword(UserData.PASSWORD));
+        app.getUser().clickOnLoginButton();
+        Assert.assertTrue(app.getUser().isAlertPresent());
+    }
+
+
+}
